@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>あなたに合う作業スタイル動物診断</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #182020;
+      --muted: #5b6663;
+      --paper: rgba(255, 255, 255, 0.88);
+      --paper-solid: #fbfbf7;
+      --line: rgba(24, 32, 32, 0.16);
+      --teal: #0a8f86;
+      --coral: #e65f4d;
+      --gold: #d69b27;
+      --leaf: #4b8e50;
+      --shadow: 0 20px 60px rgba(17, 27, 28, 0.18);
+      --radius: 8px;
+      font-family: "Yu Gothic UI", "Meiryo", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background: #eef1eb;
+    }
+
+    .hero {
+      min-height: 100vh;
+      position: relative;
+      display: grid;
+      align-items: center;
+      padding: 32px;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(247, 248, 241, 0.94) 0%, rgba(247, 248, 241, 0.76) 43%, rgba(247, 248, 241, 0.16) 100%),
+        url("animal-diagnosis-hero.png") center / cover no-repeat;
+      z-index: -2;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 26vh;
+      background: linear-gradient(180deg, rgba(238, 241, 235, 0), #eef1eb 82%);
+      z-index: -1;
+    }
+
+    main {
+      width: min(100%, 1120px);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(300px, 0.82fr) minmax(320px, 1fr);
+      gap: 28px;
+      align-items: center;
+    }
+
+    .intro {
+      max-width: 530px;
+    }
+
+    h1 {
+      margin: 0 0 18px;
+      font-size: clamp(42px, 6vw, 82px);
+      line-height: 0.94;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      margin: 0 0 24px;
+      color: #31403d;
+      font-size: 18px;
+      line-height: 1.8;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 34px;
+      border: 1px solid rgba(24, 32, 32, 0.18);
+      background: rgba(255, 255, 255, 0.68);
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: #31403d;
+      backdrop-filter: blur(10px);
+    }
+
+    .panel {
+      background: var(--paper);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      overflow: hidden;
+    }
+
+    .progress {
+      height: 8px;
+      background: rgba(24, 32, 32, 0.1);
+    }
+
+    .progress span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--teal), var(--coral), var(--gold));
+      transition: width 240ms ease;
+    }
+
+    .card-body {
+      padding: 26px;
+    }
+
+    .kicker {
+      margin: 0 0 8px;
+      color: var(--teal);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    h2 {
+      margin: 0 0 18px;
+      font-size: 26px;
+      line-height: 1.28;
+      letter-spacing: 0;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .choice {
+      width: 100%;
+      min-height: 58px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--ink);
+      padding: 14px 16px;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+    }
+
+    .choice:hover,
+    .choice:focus-visible {
+      outline: none;
+      transform: translateY(-1px);
+      border-color: rgba(10, 143, 134, 0.58);
+      background: #ffffff;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .ghost,
+    .primary {
+      min-height: 44px;
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      cursor: pointer;
+    }
+
+    .ghost {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.55);
+      color: var(--muted);
+    }
+
+    .primary {
+      border: 0;
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .ghost:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .result-character {
+      width: min(100%, 260px);
+      aspect-ratio: 1;
+      display: block;
+      margin: 0 auto 18px;
+      object-fit: cover;
+      border-radius: var(--radius);
+      border: 1px solid rgba(255, 255, 255, 0.86);
+      box-shadow: 0 16px 40px rgba(17, 27, 28, 0.14);
+      background: #fff7ed;
+    }
+
+    .result-title {
+      margin-bottom: 10px;
+    }
+
+    .result-copy {
+      color: #394844;
+      line-height: 1.75;
+      margin: 0 0 18px;
+    }
+
+    .traits {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 18px 0 20px;
+    }
+
+    .trait {
+      border-left: 4px solid var(--teal);
+      background: rgba(255, 255, 255, 0.58);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      min-height: 58px;
+    }
+
+    .trait strong {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 2px;
+    }
+
+    .trait span {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .lower-band {
+      padding: 0 32px 36px;
+      background: #eef1eb;
+    }
+
+    .types {
+      width: min(100%, 1120px);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .type-mini {
+      background: var(--paper-solid);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      min-height: 116px;
+    }
+
+    .type-mini img {
+      width: 100%;
+      aspect-ratio: 1;
+      display: block;
+      object-fit: cover;
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      background: #fff;
+    }
+
+    .type-mini b {
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .type-mini p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    @media (max-width: 860px) {
+      .hero {
+        min-height: auto;
+        padding: 24px 18px 34px;
+      }
+
+      .hero::before {
+        background:
+          linear-gradient(180deg, rgba(247, 248, 241, 0.96) 0%, rgba(247, 248, 241, 0.82) 58%, rgba(247, 248, 241, 0.34) 100%),
+          url("animal-diagnosis-hero.png") center / cover no-repeat;
+      }
+
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      .lead {
+        font-size: 16px;
+      }
+
+      .card-body {
+        padding: 20px;
+      }
+
+      .types {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .traits,
+      .types {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 42px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section class="hero">
+    <main>
+      <div class="intro">
+        <h1>あなたに合う作業スタイル動物診断</h1>
+        <p class="lead">10問のかんたんな質問から、得意な動き方や安心しやすい環境をどうぶつタイプで見つけます。性格を決めつけるものではなく、作業しやすさのヒントとして使える診断です。</p>
+        <div class="badges" aria-label="診断の特徴">
+          <span class="badge">所要時間 2分</span>
+          <span class="badge">8どうぶつ診断</span>
+          <span class="badge">作業スタイルのヒント</span>
+        </div>
+      </div>
+
+      <section class="panel" aria-live="polite">
+        <div class="progress" aria-hidden="true"><span id="progress"></span></div>
+        <div class="card-body">
+          <div id="quiz">
+            <p class="kicker" id="stepLabel">QUESTION 1 / 6</p>
+            <h2 id="question">読み込み中...</h2>
+            <div class="options" id="options"></div>
+            <div class="controls">
+              <button class="ghost" id="back" type="button" disabled>戻る</button>
+              <button class="ghost" id="restart" type="button">最初から</button>
+            </div>
+          </div>
+
+          <div id="result" class="hidden">
+            <img class="result-character" id="resultCharacter" src="animal-cat.png" alt="" />
+            <p class="kicker">YOUR ANIMAL CHARACTER</p>
+            <h2 class="result-title" id="resultTitle"></h2>
+            <p class="result-copy" id="resultCopy"></p>
+            <div class="traits" id="traits"></div>
+            <button class="primary" id="again" type="button">もう一度診断する</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <section class="lower-band" aria-label="診断タイプ一覧">
+    <div class="types">
+      <div class="type-mini"><img src="animal-cat.png" alt="しっかりねこのキャラクター" /><b>しっかりねこ</b><p>予定や順番が見えると安心して進めやすいタイプ。</p></div>
+      <div class="type-mini"><img src="animal-fox.png" alt="ひらめききつねのキャラクター" /><b>ひらめききつね</b><p>新しいやり方を試しながら形にするタイプ。</p></div>
+      <div class="type-mini"><img src="animal-rabbit.png" alt="やさしいうさぎのキャラクター" /><b>やさしいうさぎ</b><p>声かけや安心感があると力を出しやすいタイプ。</p></div>
+      <div class="type-mini"><img src="animal-owl.png" alt="ものしりふくろうのキャラクター" /><b>ものしりふくろう</b><p>理由や見本が分かると納得して進めるタイプ。</p></div>
+      <div class="type-mini"><img src="animal-dog.png" alt="アクションいぬのキャラクター" /><b>アクションいぬ</b><p>一緒に動きながら覚えると進みやすいタイプ。</p></div>
+      <div class="type-mini"><img src="animal-turtle.png" alt="ゆっくりかめのキャラクター" /><b>ゆっくりかめ</b><p>自分のペースを守れる環境で続けやすいタイプ。</p></div>
+      <div class="type-mini"><img src="animal-squirrel.png" alt="準備じょうずリスのキャラクター" /><b>準備じょうずリス</b><p>道具や材料をそろえると安心して作業できるタイプ。</p></div>
+      <div class="type-mini"><img src="animal-penguin.png" alt="集中ペンギンのキャラクター" /><b>集中ペンギン</b><p>静かで分かりやすい手順があると集中しやすいタイプ。</p></div>
+    </div>
+  </section>
+
+  <script>
+    const questions = [
+      {
+        text: "作業を始める前に、あるとうれしいものは？",
+        choices: [
+          ["今日やることの順番", ["cat", "squirrel"]],
+          ["まず試せる小さな作業", ["fox", "dog"]],
+          ["静かで落ち着く場所", ["turtle", "penguin"]],
+          ["見本や説明のメモ", ["owl", "rabbit"]]
+        ]
+      },
+      {
+        text: "初めての作業は、どんな進め方が安心？",
+        choices: [
+          ["手順を聞いてから始める", ["cat", "penguin"]],
+          ["見本を見てまねする", ["owl", "squirrel"]],
+          ["誰かと一緒にやってみる", ["dog", "rabbit"]],
+          ["少しずつ自分のペースで試す", ["turtle", "fox"]]
+        ]
+      },
+      {
+        text: "作業中に困ったら、何が助けになる？",
+        choices: [
+          ["次に何をするか教えてもらう", ["cat", "penguin"]],
+          ["やさしく声をかけてもらう", ["rabbit", "turtle"]],
+          ["別のやり方を提案してもらう", ["fox", "dog"]],
+          ["なぜ困っているか一緒に確認する", ["owl", "squirrel"]]
+        ]
+      },
+      {
+        text: "集中しやすい場所はどれ？",
+        choices: [
+          ["音や人の動きが少ない場所", ["penguin", "turtle"]],
+          ["近くに相談できる人がいる場所", ["rabbit", "dog"]],
+          ["道具がきれいに並んでいる場所", ["squirrel", "cat"]],
+          ["アイデアを試せる自由な場所", ["fox", "owl"]]
+        ]
+      },
+      {
+        text: "休けいの取り方は、どれが合いそう？",
+        choices: [
+          ["時間を決めてこまめに休む", ["cat", "penguin"]],
+          ["疲れる前にゆっくり休む", ["turtle", "rabbit"]],
+          ["少し体を動かして切り替える", ["dog", "fox"]],
+          ["メモを見直して頭を整理する", ["owl", "squirrel"]]
+        ]
+      },
+      {
+        text: "説明されるなら、どれが分かりやすい？",
+        choices: [
+          ["番号つきの手順", ["cat", "penguin"]],
+          ["写真や完成見本", ["owl", "squirrel"]],
+          ["実際にやりながらの説明", ["dog", "fox"]],
+          ["ゆっくり確認できる説明", ["turtle", "rabbit"]]
+        ]
+      },
+      {
+        text: "作業が終わったあと、何があるとうれしい？",
+        choices: [
+          ["できたところを確認できる", ["cat", "owl"]],
+          ["がんばったねと言ってもらえる", ["rabbit", "dog"]],
+          ["次に試すことを考えられる", ["fox", "squirrel"]],
+          ["静かに達成感を味わえる", ["turtle", "penguin"]]
+        ]
+      },
+      {
+        text: "いくつか作業がある時、選びやすいのは？",
+        choices: [
+          ["優先順位が決まっているもの", ["cat", "owl"]],
+          ["短時間で取りかかれるもの", ["dog", "fox"]],
+          ["材料がそろっているもの", ["squirrel", "penguin"]],
+          ["急がず進められるもの", ["turtle", "rabbit"]]
+        ]
+      },
+      {
+        text: "チームで作業する時、安心しやすいのは？",
+        choices: [
+          ["役割がはっきりしている", ["cat", "squirrel"]],
+          ["声をかけ合える", ["dog", "rabbit"]],
+          ["自分の担当に集中できる", ["penguin", "turtle"]],
+          ["分からない理由を確認できる", ["owl", "fox"]]
+        ]
+      },
+      {
+        text: "今日の作業を気持ちよく終えるなら？",
+        choices: [
+          ["チェックをつけて完了する", ["cat", "squirrel"]],
+          ["できたことを誰かと共有する", ["dog", "rabbit"]],
+          ["気づいたことをメモする", ["owl", "fox"]],
+          ["明日のために静かに片づける", ["turtle", "penguin"]]
+        ]
+      }
+    ];
+
+    const results = {
+      cat: {
+        mark: "C",
+        image: "animal-cat.png",
+        alt: "しっかりねこのキャラクター",
+        title: "しっかりねこ",
+        copy: "順番や予定が見えると安心して動きやすい作業スタイルです。やることを小さく分けると、落ち着いて最後まで進めやすくなります。",
+        traits: [["得意な動き方", "手順を決めて一歩ずつ進める"], ["安心しやすい環境", "予定・役割・終わりが見える"], ["おすすめ", "チェックリストを使う"], ["ひとこと", "急がず、順番に進めてOK"]]
+      },
+      fox: {
+        mark: "F",
+        image: "animal-fox.png",
+        alt: "ひらめききつねのキャラクター",
+        title: "ひらめききつね",
+        copy: "新しいやり方を試しながら考える作業スタイルです。まず少しやってみることで、楽しい工夫や自分に合う方法が見つかりやすくなります。",
+        traits: [["得意な動き方", "試す、工夫する、発想する"], ["安心しやすい環境", "少し自由に試せる"], ["おすすめ", "短い試作から始める"], ["ひとこと", "思いつきも大事なヒント"]]
+      },
+      rabbit: {
+        mark: "R",
+        image: "animal-rabbit.png",
+        alt: "やさしいうさぎのキャラクター",
+        title: "やさしいうさぎ",
+        copy: "安心できる声かけや人とのつながりで力を出しやすい作業スタイルです。相談できる相手がいると、落ち着いて取り組みやすくなります。",
+        traits: [["得意な動き方", "聞く、相談する、支え合う"], ["安心しやすい環境", "声をかけやすい人がいる"], ["おすすめ", "困った時の合図を決める"], ["ひとこと", "頼ることも作業の一部"]]
+      },
+      owl: {
+        mark: "O",
+        image: "animal-owl.png",
+        alt: "ものしりふくろうのキャラクター",
+        title: "ものしりふくろう",
+        copy: "理由や見本が分かると納得して進めやすい作業スタイルです。分からない点を確認しながら進むと、自分らしい理解につながります。",
+        traits: [["得意な動き方", "観察する、調べる、確認する"], ["安心しやすい環境", "見本や説明がある"], ["おすすめ", "分かったことをメモする"], ["ひとこと", "なぜ？は前に進む力"]]
+      },
+      dog: {
+        mark: "D",
+        image: "animal-dog.png",
+        alt: "アクションいぬのキャラクター",
+        title: "アクションいぬ",
+        copy: "人と一緒に動きながら覚える作業スタイルです。声をかけ合ったり、体を動かして切り替えたりすると、前向きに取り組みやすくなります。",
+        traits: [["得意な動き方", "一緒に動く、すぐ試す"], ["安心しやすい環境", "役割と声かけがある"], ["おすすめ", "最初の一歩を短くする"], ["ひとこと", "動きながら分かっていく"]]
+      },
+      turtle: {
+        mark: "T",
+        image: "animal-turtle.png",
+        alt: "ゆっくりかめのキャラクター",
+        title: "ゆっくりかめ",
+        copy: "自分のペースを守ると続けやすい作業スタイルです。急かされすぎない環境で、少しずつ積み重ねると安定して力を出せます。",
+        traits: [["得意な動き方", "ゆっくり続ける、整える"], ["安心しやすい環境", "静かで急がされない"], ["おすすめ", "休けいを先に決める"], ["ひとこと", "ゆっくりでも進んでいる"]]
+      },
+      squirrel: {
+        mark: "S",
+        image: "animal-squirrel.png",
+        alt: "準備じょうずリスのキャラクター",
+        title: "準備じょうずリス",
+        copy: "道具や材料がそろっていると安心して作業できるスタイルです。準備や片づけ、細かい確認が作業全体をスムーズにしてくれます。",
+        traits: [["得意な動き方", "準備する、分ける、そろえる"], ["安心しやすい環境", "道具の場所が決まっている"], ["おすすめ", "作業前に必要な物を並べる"], ["ひとこと", "準備は立派な力"]]
+      },
+      penguin: {
+        mark: "P",
+        image: "animal-penguin.png",
+        alt: "集中ペンギンのキャラクター",
+        title: "集中ペンギン",
+        copy: "分かりやすい流れと静かな場所で集中しやすい作業スタイルです。刺激を少なくして、短い区切りで進めると取り組みやすくなります。",
+        traits: [["得意な動き方", "集中する、同じ流れで進める"], ["安心しやすい環境", "静かで見通しがある"], ["おすすめ", "作業時間を短く区切る"], ["ひとこと", "落ち着ける場所を味方に"]]
+      }
+    };
+
+    const state = {
+      index: 0,
+      answers: []
+    };
+
+    const quiz = document.getElementById("quiz");
+    const result = document.getElementById("result");
+    const progress = document.getElementById("progress");
+    const stepLabel = document.getElementById("stepLabel");
+    const question = document.getElementById("question");
+    const options = document.getElementById("options");
+    const back = document.getElementById("back");
+    const restart = document.getElementById("restart");
+    const again = document.getElementById("again");
+
+    function renderQuestion() {
+      const item = questions[state.index];
+      progress.style.width = `${(state.index / questions.length) * 100}%`;
+      stepLabel.textContent = `QUESTION ${state.index + 1} / ${questions.length}`;
+      question.textContent = item.text;
+      options.innerHTML = "";
+      item.choices.forEach(([label, types]) => {
+        const button = document.createElement("button");
+        button.className = "choice";
+        button.type = "button";
+        button.textContent = label;
+        button.addEventListener("click", () => choose(types));
+        options.appendChild(button);
+      });
+      back.disabled = state.index === 0;
+    }
+
+    function choose(types) {
+      state.answers[state.index] = Array.isArray(types) ? types : [types];
+      if (state.index === questions.length - 1) {
+        showResult();
+        return;
+      }
+      state.index += 1;
+      renderQuestion();
+    }
+
+    function showResult() {
+      const score = state.answers.flat().reduce((map, type) => {
+        map[type] = (map[type] || 0) + 1;
+        return map;
+      }, {});
+      const winner = Object.keys(results).sort((a, b) => (score[b] || 0) - (score[a] || 0))[0] || "cat";
+      const data = results[winner];
+
+      progress.style.width = "100%";
+      const resultCharacter = document.getElementById("resultCharacter");
+      resultCharacter.src = data.image;
+      resultCharacter.alt = data.alt;
+      document.getElementById("resultTitle").textContent = data.title;
+      document.getElementById("resultCopy").textContent = data.copy;
+      document.getElementById("traits").innerHTML = data.traits.map(([name, body]) => (
+        `<div class="trait"><strong>${name}</strong><span>${body}</span></div>`
+      )).join("");
+      quiz.classList.add("hidden");
+      result.classList.remove("hidden");
+    }
+
+    function reset() {
+      state.index = 0;
+      state.answers = [];
+      result.classList.add("hidden");
+      quiz.classList.remove("hidden");
+      renderQuestion();
+    }
+
+    back.addEventListener("click", () => {
+      if (state.index > 0) {
+        state.index -= 1;
+        renderQuestion();
+      }
+    });
+
+    restart.addEventListener("click", reset);
+    again.addEventListener("click", reset);
+    renderQuestion();
+  </script>
+</body>
+</html>
